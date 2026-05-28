@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iLearn Intelligence</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Calibri',sans-serif;background:#fff;color:#1a1a1a;font-size:15px;line-height:1.6;min-height:100vh}
+.topbar{height:50px;border-bottom:2px solid #00b3f0;display:flex;align-items:center;justify-content:space-between;padding:0 1.75rem;background:#fff;position:sticky;top:0;z-index:50}
+.topbar-logo{font-size:16px;font-weight:700;color:#1a1a1a}
+.topbar-logo span{color:#00b3f0}
+.topbar-tag{font-size:10px;color:#00b3f0;letter-spacing:.1em;text-transform:uppercase;margin-left:8px}
+.topbar-right{display:flex;align-items:center;gap:14px}
+.topbar-week{font-size:11px;color:#7c7c7c}
+.hero{padding:2.5rem 1.75rem 2rem;text-align:center;border-bottom:1px solid rgba(0,0,0,0.07)}
+.eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#00b3f0;margin-bottom:10px;font-weight:600}
+.hero h1{font-size:32px;font-weight:700;line-height:1.2;color:#1a1a1a;margin-bottom:8px}
+.hero h1 em{font-style:italic;color:#00b3f0}
+.hero-sub{font-size:14px;color:#7c7c7c;margin-bottom:1.75rem;max-width:440px;margin-left:auto;margin-right:auto;line-height:1.6}
+.scan-btn{display:inline-flex;align-items:center;gap:9px;padding:13px 28px;background:#00b3f0;color:#fff;border:none;border-radius:40px;font-family:'Calibri',sans-serif;font-size:15px;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,179,240,0.25)}
+.scan-btn:hover{background:#0090c0}
+.scan-btn:disabled{opacity:.45;cursor:not-allowed}
+.sources-row{margin-top:14px;font-size:11px;color:#7c7c7c;line-height:1.8;max-width:540px;margin-left:auto;margin-right:auto}
+.progress-wrap{background:#f9f9f9;border-bottom:1px solid rgba(0,0,0,0.06);padding:1.25rem 1.75rem;display:none}
+.progress-inner{max-width:420px;margin:0 auto;text-align:center}
+.progress-label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#00b3f0;margin-bottom:10px;font-weight:600}
+.progress-bar{height:2px;background:rgba(0,0,0,0.08);border-radius:2px;overflow:hidden;margin-bottom:12px}
+.progress-fill{height:100%;background:#00b3f0;border-radius:2px;transition:width .4s ease;width:0%}
+.step-list{display:flex;flex-direction:column;gap:4px;text-align:left;max-width:360px;margin:0 auto}
+.step{display:flex;align-items:center;gap:8px;font-size:12px;color:#c0c0c0}
+.step.active{color:#1a1a1a;font-weight:600}
+.step.done{color:#7c7c7c}
+.step-dot{width:5px;height:5px;border-radius:50%;background:#d0d0d0;flex-shrink:0}
+.step.active .step-dot{background:#00b3f0;animation:pulse 1s infinite}
+.step.done .step-dot{background:#27ae60}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+.error-bar{background:#fdf0f0;border-bottom:2px solid #e74c3c;padding:.75rem 1.75rem;display:none;font-size:13px;color:#c0392b}
+.page{flex:1;max-width:960px;margin:0 auto;width:100%;padding:2rem 1.75rem 4rem}
+.divider{border:none;border-top:1px solid rgba(0,0,0,0.07);margin:1.75rem 0}
+.sec-lbl{font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:#7c7c7c;margin-bottom:10px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:1.75rem}
+.metric{background:#f9f9f9;border:1px solid rgba(0,0,0,0.07);border-radius:8px;padding:12px 14px}
+.metric-val{font-size:28px;font-weight:700;color:#00b3f0;line-height:1}
+.metric-lbl{font-size:10px;color:#7c7c7c;margin-top:3px;text-transform:uppercase;letter-spacing:.05em}
+.source-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1px;background:rgba(0,0,0,0.07);border:1px solid rgba(0,0,0,0.07);border-radius:10px;overflow:hidden;margin-bottom:1.75rem}
+.source-card{background:#fff;padding:1.125rem;display:flex;flex-direction:column;gap:6px;transition:background .12s}
+.source-card:hover{background:#f9f9f9}
+.source-card.active{background:#f0faff;box-shadow:inset 3px 0 0 #00b3f0}
+.src-pub{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:#00b3f0}
+.src-date{font-size:10px;color:#7c7c7c}
+.src-title{font-size:13px;font-weight:600;line-height:1.4}
+.src-summary{font-size:12px;color:#7c7c7c;line-height:1.55;flex:1}
+.src-signals{display:flex;flex-wrap:wrap;gap:4px}
+.sig-pill{font-size:10px;padding:2px 7px;border-radius:3px;background:#f0f0f0;color:#7c7c7c}
+.src-link{font-size:11px;color:#00b3f0;text-decoration:none;font-weight:500}
+.src-link:hover{text-decoration:underline}
+.src-gen-btn{font-size:11px;font-weight:600;padding:6px 11px;border:1px solid rgba(0,0,0,0.12);border-radius:4px;background:transparent;cursor:pointer;color:#7c7c7c;font-family:'Calibri',sans-serif;letter-spacing:.04em;text-transform:uppercase;transition:all .12s;align-self:flex-start}
+.src-gen-btn:hover{background:#00b3f0;color:#fff;border-color:#00b3f0}
+.src-gen-btn:disabled{opacity:.35;cursor:not-allowed}
+.src-gen-btn.active{background:#00b3f0;color:#fff;border-color:#00b3f0}
+.insight-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.25rem}
+.insight-card{background:#f9f9f9;border:1px solid rgba(0,0,0,0.07);border-radius:8px;padding:1.125rem}
+.insight-cat{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.09em;color:#00b3f0;margin-bottom:6px}
+.insight-text{font-size:13px;line-height:1.65;color:#1a1a1a;font-style:italic}
+.tags{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:1.25rem}
+.tag{font-size:11px;padding:3px 9px;border-radius:3px;background:#f0f0f0;color:#4a4a4a;border:1px solid rgba(0,0,0,0.08);font-weight:500}
+.tag.offer{background:#00b3f0;color:#fff;border-color:#00b3f0}
+.output-panel{border:1px solid rgba(0,0,0,0.1);border-radius:10px;overflow:hidden;margin-bottom:1.5rem}
+.output-head{background:#f9f9f9;border-bottom:1px solid rgba(0,0,0,0.07);padding:.875rem 1.25rem;display:flex;align-items:center;justify-content:space-between}
+.output-head-title{font-size:12px;font-weight:600;color:#1a1a1a}
+.src-badge{font-size:11px;color:#00b3f0;font-weight:600}
+.back-btn{font-size:11px;padding:3px 9px;border:1px solid rgba(0,0,0,0.12);border-radius:20px;background:transparent;color:#7c7c7c;cursor:pointer;font-family:'Calibri',sans-serif}
+.back-btn:hover{border-color:#00b3f0;color:#00b3f0}
+.tabs{display:flex;border-bottom:1px solid rgba(0,0,0,0.07);overflow-x:auto;scrollbar-width:none;padding:0 1.25rem;background:#fff}
+.tabs::-webkit-scrollbar{display:none}
+.tab{font-size:12px;font-weight:600;padding:9px 12px;border:none;border-bottom:2px solid transparent;background:transparent;color:#7c7c7c;cursor:pointer;white-space:nowrap;font-family:'Calibri',sans-serif;text-transform:uppercase;letter-spacing:.05em;margin-bottom:-1px;transition:color .12s}
+.tab:hover{color:#1a1a1a}
+.tab.active{color:#00b3f0;border-bottom-color:#00b3f0}
+.output-body{padding:1.25rem;background:#fff}
+.output-text{font-size:14px;line-height:1.8;white-space:pre-wrap;color:#1a1a1a;min-height:180px}
+.dl-bar{padding:.875rem 1.25rem;border-top:1px solid rgba(0,0,0,0.07);background:#f9f9f9;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dl-btn{font-size:11px;font-weight:600;padding:7px 14px;border:1px solid rgba(0,0,0,0.12);border-radius:4px;background:#fff;cursor:pointer;color:#1a1a1a;font-family:'Calibri',sans-serif;letter-spacing:.04em;text-transform:uppercase;transition:all .12s}
+.dl-btn:hover{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+.dl-btn.blue{background:#00b3f0;color:#fff;border-color:#00b3f0}
+.dl-btn.blue:hover{background:#0090c0;border-color:#0090c0}
+.copy-ok{font-size:11px;color:#27ae60;font-weight:600;opacity:0;transition:opacity .3s;text-transform:uppercase;letter-spacing:.05em}
+.copy-ok.show{opacity:1}
+.footer{border-top:1px solid rgba(0,0,0,0.07);padding:1rem 1.75rem;display:flex;align-items:center;justify-content:space-between;background:#fff;margin-top:auto}
+.footer-left{font-size:13px;font-weight:700;color:#1a1a1a}
+.footer-left span{color:#00b3f0}
+.footer-right{font-size:11px;color:#7c7c7c}
+@media(max-width:640px){.hero h1{font-size:24px}.metrics{grid-template-columns:repeat(2,1fr)}.insight-grid{grid-template-columns:1fr}.topbar-tag{display:none}.page{padding:1.5rem 1rem 3rem}}
+</style>
+</head>
+<body style="display:flex;flex-direction:column;min-height:100vh">
+
+<header class="topbar">
+  <div>
+    <span class="topbar-logo"><span>iLearn</span> Intelligence</span>
+    <span class="topbar-tag">The Brief That Finds You</span>
+  </div>
+  <div class="topbar-right">
+    <span class="topbar-week" id="topbar-week"></span>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="eyebrow" id="edition-lbl"></div>
+  <h1>What matters this week.<br><em>And why iLearn should care.</em></h1>
+  <p class="hero-sub">One click. Real articles. Eight ready-to-use outputs &mdash; cited, positioned, downloadable.</p>
+  <button class="scan-btn" id="scan-btn" onclick="runFull()">
+    &#9675;&nbsp; Generate This Week&#39;s Brief
+  </button>
+  <div class="sources-row">WEF &middot; McKinsey &middot; Deloitte &middot; Harvard Business Review &middot; Forbes &middot; BusinessTech &middot; MarkLives &middot; LinkedIn &middot; Gartner &middot; Investec &middot; Gallup &middot; DDI &middot; ITWeb &middot; Mercer &middot; MarketingTech &middot; HubSpot</div>
+</div>
+
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-label" id="progress-lbl">Scanning Sources</div>
+    <div class="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+    <div class="step-list" id="step-list"></div>
+  </div>
+</div>
+
+<div class="error-bar" id="error-bar"></div>
+
+<main class="page">
+  <div id="sources-section" style="display:none">
+    <div class="divider"></div>
+    <div class="metrics" id="metrics-row" style="display:none">
+      <div class="metric"><div class="metric-val" id="m-art">-</div><div class="metric-lbl">Articles Found</div></div>
+      <div class="metric"><div class="metric-val" id="m-sig">-</div><div class="metric-lbl">Signals</div></div>
+      <div class="metric"><div class="metric-val" id="m-off">-</div><div class="metric-lbl">Offerings Mapped</div></div>
+      <div class="metric"><div class="metric-val">8</div><div class="metric-lbl">Outputs Ready</div></div>
+    </div>
+    <div class="sec-lbl" id="sources-lbl"></div>
+    <div class="source-grid" id="source-grid"></div>
+  </div>
+
+  <div id="brief-section" style="display:none">
+    <div class="insight-grid">
+      <div class="insight-card"><div class="insight-cat">Business Implication</div><div class="insight-text" id="impl-text"></div></div>
+      <div class="insight-card"><div class="insight-cat">iLearn Positioning This Week</div><div class="insight-text" id="pos-text"></div></div>
+    </div>
+    <div class="sec-lbl">Recommended Offerings</div>
+    <div class="tags" id="off-tags"></div>
+    <div class="sec-lbl">Key Themes</div>
+    <div class="tags" id="theme-tags" style="margin-bottom:1.75rem"></div>
+    <div class="sec-lbl">This Week&#39;s Briefs</div>
+    <div class="output-panel">
+      <div class="output-head">
+        <span class="output-head-title">iLearn Intelligence &mdash; Marketing Outputs</span>
+        <div style="display:flex;align-items:center;gap:8px">
+          <span class="src-badge" id="src-badge" style="display:none"></span>
+          <button class="back-btn" id="back-btn" style="display:none" onclick="goBack()">&#8592; All Sources</button>
+        </div>
+      </div>
+      <div class="tabs" id="tabs"></div>
+      <div class="output-body"><div class="output-text" id="output-text"></div></div>
+      <div class="dl-bar">
+        <button class="dl-btn blue" onclick="dlPDF()">&#8595; PDF</button>
+        <button class="dl-btn" onclick="dlWord()">&#8595; Word Doc</button>
+        <button class="dl-btn" onclick="copyOut()">Copy</button>
+        <span class="copy-ok" id="copy-ok">Copied</span>
+      </div>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="footer-left"><span>iLearn</span> Intelligence</div>
+  <div class="footer-right" id="footer-week"></div>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+const ILEARN=`ACCREDITED LEARNING: Learnerships, Hosted Learnerships, Enterprise Supplier Development, Recognition of Prior Learning, Business Administration Learnerships, Contact Centre Learnerships, IT Learnerships, Management Learnerships, Manufacturing Learnerships, Marketing Learnerships, New Venture Creation Learnerships, Project Management Learnerships, Supply Chain Learnerships, Wholesale & Retail Learnerships.
+SKILLS PROGRAMMES: Business Administration, Bridging the Gap, Contact Centre, Entrepreneurship, IT, Management, Project Management, Sales, Microsoft Excel (Beginners/Intermediate/Advanced).
+DIGITAL LEARNING: Learning Experience Platform, Learning Management System, Digital Learning Content, Custom Course Development, Performance and Culture.
+SHORT COURSES: Business Etiquette, Conflict Management, Positive Assertiveness, Decision Making, Emotional Intelligence, Interpersonal Skills, Customer Service, Time Management, Business Communication, Business Writing, English Grammar, Presentation Skills, Leadership, Leading Through Change, Business Management, Finance for Non-financial Managers, Managing Remote Teams, Motivating Employees, Performance Management, Microsoft Office, Project Management Fundamentals, Negotiation, Sales, IT Technical, Money Management.
+BUSINESS TOOLS: Skills Audit, Workforce Development Planning, B-BBEE Skills Development Support.`;
+
+const TABS=['Three Points','Positioning','LinkedIn','Sales Angle','Leadership Brief','Video Hooks','Newsletter','Campaign'];
+const STEPS=['Scanning monitored sources for this week','Extracting workforce and business signals','Mapping signals to iLearn offerings','Writing all 8 outputs'];
+
+let scanData=null,briefData=null,activeSource='all',activeTab='Three Points',isRunning=false,genIdx=null;
+
+function getWeek(){const n=new Date(),m=new Date(n);m.setDate(n.getDate()-((n.getDay()+6)%7));const s=new Date(m);s.setDate(m.getDate()+6);const f=d=>d.toLocaleDateString('en-ZA',{day:'numeric',month:'short'});return f(m)+' \u2013 '+f(s)+', '+s.getFullYear();}
+function getToday(){return new Date().toLocaleDateString('en-ZA',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}
+function getEdition(){const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];const n=new Date();return days[n.getDay()]+' Intelligence Brief \u2014 '+n.toLocaleDateString('en-ZA',{day:'numeric',month:'long',year:'numeric'});}
+function host(url){try{return new URL(url).hostname.replace('www.','')}catch{return url.slice(0,28)}}
+
+function setProgress(p){document.getElementById('progress-fill').style.width=p+'%';}
+function setProgressLbl(t){document.getElementById('progress-lbl').textContent=t;}
+function setStep(idx){document.querySelectorAll('.step').forEach((el,i)=>{el.classList.remove('active','done');if(i<idx)el.classList.add('done');else if(i===idx)el.classList.add('active');});}
+function showProgress(){document.getElementById('progress-wrap').style.display='block';document.getElementById('step-list').innerHTML=STEPS.map((s,i)=>`<div class="step" id="st${i}"><span class="step-dot"></span><span>${s}</span></div>`).join('');}
+function showError(m){const b=document.getElementById('error-bar');b.textContent='\u26a0 '+m;b.style.display='block';}
+function hideError(){document.getElementById('error-bar').style.display='none';}
+
+function renderTabs(){const c=document.getElementById('tabs');if(!c)return;c.innerHTML=TABS.map(t=>`<button class="tab${t===activeTab?' active':''}" onclick="switchTab('${t}')">${t}</button>`).join('');}
+function switchTab(t){activeTab=t;renderTabs();document.getElementById('output-text').textContent=getOut();}
+function getOut(){if(!briefData)return '';const m={'Three Points':briefData.threePoints||'','Positioning':briefData.positioning||'','LinkedIn':briefData.linkedin||'','Sales Angle':briefData.salesAngle||'','Leadership Brief':briefData.leadershipBrief||'','Video Hooks':(briefData.videoHooks||[]).map((h,i)=>(i+1)+'. '+h).join('\n'),'Newsletter':briefData.newsletter||'','Campaign':briefData.campaign||''};return m[activeTab]||'';}
+function copyOut(){navigator.clipboard.writeText(getOut());const el=document.getElementById('copy-ok');el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2000);}
+
+async function callAPI(body){
+  const res=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||'API error '+res.status);}
+  return res.json();
+}
+
+async function callStream(body,onChunk){
+  const res=await fetch('/api/claude',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...body,stream:true})});
+  if(!res.ok){const e=await res.json().catch(()=>({}));throw new Error(e.error?.message||'API error '+res.status);}
+  const reader=res.body.getReader(),dec=new TextDecoder();
+  let full='';
+  while(true){const{done,value}=await reader.read();if(done)break;for(const line of dec.decode(value).split('\n')){if(line.startsWith('data: ')){const d=line.slice(6);if(d==='[DONE]')continue;try{const p=JSON.parse(d);if(p.delta&&p.delta.text){full+=p.delta.text;if(onChunk)onChunk(full);}}catch(e){}}};}
+  return full;
+}
+
+async function doScan(){
+  const today=getToday();
+  const data=await callAPI({model:'claude-sonnet-4-20250514',max_tokens:3000,tools:[{type:'web_search_20250305',name:'web_search'}],messages:[{role:'user',content:`Today is ${today}. You are the research engine for iLearn, a South African workplace learning company.\n\nSearch for exactly 4 real current articles from this week from: World Economic Forum, McKinsey, Deloitte, Harvard Business Review, Forbes, LinkedIn News, BusinessTech (businesstech.co.za), MarkLives, HubSpot, ITWeb, Investec, Gallup, DDI Leadership, Mercer, MarketingTech, Gartner.\n\nFind articles about: workforce skills, AI impact on jobs, employee productivity, leadership trends, South African business, B-BBEE, learnerships, digital skills, HR and L&D.\n\nReturn ONLY valid JSON no markdown:\n{"weekOf":"${today}","sources":[{"title":"title","publication":"name","url":"url","date":"date","category":"AI & Future of Work OR Skills Spotlight OR Industry Watch OR Market Moves","summary":"2-3 sentence summary of the key signal","signals":["signal1","signal2","signal3"]}]}`}]});
+  const text=(data.content||[]).filter(b=>b.type==='text').map(b=>b.text).join('');
+  const m=text.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error('Could not find articles. Please try again.');
+  return JSON.parse(m[0]);
+}
+
+async function doGenerate(sources){
+  const today=getToday();
+  const ctx=sources.map(s=>`SOURCE: ${s.publication} - "${s.title}"\nURL: ${s.url}\nSUMMARY: ${s.summary}\nSIGNALS: ${(s.signals||[]).join(' | ')}`).join('\n\n---\n\n');
+  const prompt=`You are the strategic marketing brain for iLearn, a South African workplace learning company. Today is ${today}.\n\niLearn offerings: ${ILEARN}\n\nThis week's articles:\n${ctx}\n\nGenerate a complete brief. Every output must cite sources by name and connect to specific iLearn offerings.\n\nReturn ONLY valid JSON no markdown:\n{\n"themes":["4-5 specific themes"],\n"offerings":["6-8 specific iLearn offerings"],\n"businessImplication":"3 sentences citing sources by name",\n"positioning":"3 sentences referencing specific findings",\n"threePoints":"Three points for the Monday marketing meeting.\\n\\n1. [BOLD HEADLINE]\\n[2-3 sentences citing a named source]\\niLearn angle: [specific offerings]\\n\\n2. [BOLD HEADLINE]\\n[2-3 sentences citing a named source]\\niLearn angle: [specific offerings]\\n\\n3. [BOLD HEADLINE]\\n[2-3 sentences citing a named source]\\niLearn angle: [specific offerings]",\n"linkedin":"LinkedIn post 180-220 words. Open with a striking finding from one named source. Name 2 sources. List 3-4 iLearn offerings. No hashtags.",\n"salesAngle":"Sales guide. Open with a specific source finding. Cite 2 sources. Suggest 3 iLearn offerings. Give a specific opener and close.",\n"leadershipBrief":"Internal brief. Subject line | Key signals with source names | Why it matters | Three actions this week.",\n"videoHooks":["6 hook lines under 12 words each"],\n"newsletter":"Warm human Monday morning newsletter. Subject line: warm and intriguing not corporate. Opening: one sentence that draws you in. Body 150-170 words: conversational flowing prose about 2-3 signals, mention sources naturally, no bullet points no headers. Closing: one thoughtful sentence no call to action.",\n"campaign":"Campaign concept 100-120 words. Title. Concept. Key message. Assets."\n}`;
+  const full=await callStream({model:'claude-sonnet-4-20250514',max_tokens:3000,messages:[{role:'user',content:prompt}]});
+  const m=full.match(/\{[\s\S]*\}/);
+  if(!m)throw new Error('Could not generate brief. Please try again.');
+  return JSON.parse(m[0]);
+}
+
+async function runFull(){
+  if(isRunning)return;
+  isRunning=true;hideError();scanData=null;briefData=null;activeSource='all';genIdx=null;
+  document.getElementById('scan-btn').disabled=true;
+  document.getElementById('sources-section').style.display='none';
+  document.getElementById('brief-section').style.display='none';
+  document.getElementById('metrics-row').style.display='none';
+  showProgress();setStep(0);setProgress(5);
+  try{
+    setProgressLbl('Scanning Sources');
+    const scan=await doScan();
+    if(!scan.sources||!scan.sources.length)throw new Error('No articles found. Please try again.');
+    scanData=scan;setStep(1);setProgress(38);
+    isRunning=false;renderCards();
+    document.getElementById('sources-section').style.display='block';
+    document.getElementById('sources-lbl').textContent=scan.sources.length+' sources found this week \u2014 click any card to generate from that article alone';
+    isRunning=true;setStep(2);setProgress(52);setProgressLbl('Generating Brief');setStep(3);setProgress(60);
+    const brief=await doGenerate(scan.sources);
+    briefData=brief;setProgress(100);renderBrief();
+    document.getElementById('metrics-row').style.display='grid';
+    document.getElementById('m-art').textContent=scan.sources.length;
+    document.getElementById('m-sig').textContent=scan.sources.reduce((a,s)=>a+(s.signals||[]).length,0);
+    document.getElementById('m-off').textContent=(brief.offerings||[]).length;
+  }catch(e){showError(e.message);}
+  isRunning=false;
+  document.getElementById('scan-btn').disabled=false;
+  document.getElementById('progress-wrap').style.display='none';
+}
+
+async function runSingle(source,idx){
+  isRunning=true;hideError();briefData=null;activeSource=String(idx);genIdx=idx;
+  document.getElementById('scan-btn').disabled=true;
+  document.getElementById('brief-section').style.display='none';
+  updateCards();showProgress();setStep(3);setProgress(15);setProgressLbl('Generating from Source');
+  try{const brief=await doGenerate([source]);briefData=brief;setProgress(100);renderBrief();}
+  catch(e){showError(e.message);}
+  isRunning=false;genIdx=null;
+  document.getElementById('scan-btn').disabled=false;
+  document.getElementById('progress-wrap').style.display='none';
+  updateCards();
+}
+
+function renderCards(){
+  const grid=document.getElementById('source-grid');
+  if(!scanData||!scanData.sources)return;
+  grid.innerHTML='';
+  scanData.sources.forEach((s,i)=>{
+    const d=document.createElement('div');
+    d.className='source-card'+(activeSource===String(i)?' active':'');
+    d.id='sc'+i;
+    const isG=genIdx===i,isA=activeSource===String(i);
+    d.innerHTML=`<div style="display:flex;justify-content:space-between"><span class="src-pub">${s.publication}</span><span class="src-date">${s.date||''}</span></div><div class="src-title">${s.title}</div><div class="src-summary">${s.summary}</div><div class="src-signals">${(s.signals||[]).map(sg=>`<span class="sig-pill">${sg}</span>`).join('')}</div><a class="src-link" href="${s.url}" target="_blank">${host(s.url)} &#8599;</a><button class="src-gen-btn${isA?' active':''}" id="sgb${i}" onclick="runSingle(scanData.sources[${i}],${i})" ${isRunning?'disabled':''}>${isG?'Generating\u2026':isA?'\u2713 Active':'Generate From This Source'}</button>`;
+    grid.appendChild(d);
+  });
+}
+
+function updateCards(){
+  if(!scanData||!scanData.sources)return;
+  scanData.sources.forEach((_,i)=>{
+    const c=document.getElementById('sc'+i),b=document.getElementById('sgb'+i);
+    if(!c||!b)return;
+    const isA=activeSource===String(i),isG=genIdx===i;
+    c.className='source-card'+(isA?' active':'');
+    b.className='src-gen-btn'+(isA?' active':'');
+    b.disabled=isRunning;
+    b.textContent=isG?'Generating\u2026':isA?'\u2713 Active':'Generate From This Source';
+  });
+}
+
+function renderBrief(){
+  if(!briefData)return;
+  document.getElementById('impl-text').textContent=briefData.businessImplication||'';
+  document.getElementById('pos-text').textContent=briefData.positioning||'';
+  document.getElementById('off-tags').innerHTML=(briefData.offerings||[]).map(o=>`<span class="tag offer">${o}</span>`).join('');
+  document.getElementById('theme-tags').innerHTML=(briefData.themes||[]).map(t=>`<span class="tag">${t}</span>`).join('');
+  const badge=document.getElementById('src-badge'),bb=document.getElementById('back-btn');
+  if(activeSource!=='all'&&scanData&&scanData.sources){badge.textContent='\u25c6 '+((scanData.sources[parseInt(activeSource)]||{}).publication||'');badge.style.display='inline';bb.style.display='inline-block';}
+  else{badge.style.display='none';bb.style.display='none';}
+  activeTab='Three Points';renderTabs();
+  document.getElementById('output-text').textContent=getOut();
+  document.getElementById('brief-section').style.display='block';
+  document.getElementById('brief-section').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function goBack(){activeSource='all';document.getElementById('src-badge').style.display='none';document.getElementById('back-btn').style.display='none';updateCards();activeTab='Three Points';renderTabs();document.getElementById('output-text').textContent=getOut();}
+
+function dlPDF(){
+  if(!briefData||!scanData)return;
+  const btn=event.currentTarget;btn.disabled=true;btn.textContent='Building\u2026';
+  try{
+    const{jsPDF}=window.jspdf;const doc=new jsPDF('p','mm','a4');
+    const pw=doc.internal.pageSize.getWidth(),ph=doc.internal.pageSize.getHeight(),mg=20,cw=pw-mg*2;let y=mg;
+    const srcs=activeSource==='all'?scanData.sources:[scanData.sources[parseInt(activeSource)]];
+    function chk(n=10){if(y+n>ph-18){doc.addPage();y=mg;doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(124,124,124);doc.text('iLearn Intelligence',mg,12);doc.setDrawColor(220,220,220);doc.setLineWidth(0.3);doc.line(mg,14,pw-mg,14);y=22;}}
+    function sHdr(t){chk(12);doc.setFillColor(0,179,240);doc.rect(mg,y,cw,7,'F');doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(255,255,255);doc.text(t.toUpperCase(),mg+3,y+5);y+=11;}
+    function sSub(t){chk(10);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(0,179,240);doc.text(t,mg,y);y+=5;doc.setDrawColor(0,179,240);doc.setLineWidth(0.4);doc.line(mg,y,mg+28,y);y+=4;}
+    function body(t){(doc.splitTextToSize(t||'',cw)).forEach(l=>{chk(5);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(26,26,26);doc.text(l,mg,y);y+=4.8;});y+=2;}
+    function blt(t){const ls=doc.splitTextToSize(t||'',cw-7);chk(5);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(74,74,74);doc.text('\u2022',mg+2,y);doc.setTextColor(26,26,26);doc.text(ls[0],mg+7,y);y+=4.8;for(let i=1;i<ls.length;i++){chk(5);doc.text(ls[i],mg+7,y);y+=4.8;}}
+    doc.setFillColor(255,255,255);doc.rect(0,0,pw,52,'F');doc.setFillColor(0,179,240);doc.rect(0,50,pw,2,'F');
+    doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(0,179,240);doc.text('ILEARN INTELLIGENCE',mg,16);
+    doc.setFont('helvetica','normal');doc.setFontSize(20);doc.setTextColor(26,26,26);doc.text('Intelligence Brief',mg,30);
+    doc.setFontSize(9);doc.setTextColor(124,124,124);doc.text('Week of '+getWeek(),mg,42);y=64;
+    [[`Source`,activeSource==='all'?'All sources ('+srcs.length+')':((srcs[0]||{}).publication||'Single')],[`Generated`,new Date().toLocaleString('en-ZA')]].forEach(([l,v])=>{doc.setFont('helvetica','bold');doc.setFontSize(8);doc.setTextColor(124,124,124);doc.text(l.toUpperCase()+':',mg,y);doc.setFont('helvetica','normal');doc.setTextColor(74,74,74);doc.text(v,mg+24,y);y+=6;});
+    y+=4;doc.setDrawColor(220,220,220);doc.setLineWidth(0.3);doc.line(mg,y,pw-mg,y);y+=8;
+    sHdr('Sources');srcs.forEach(s=>{chk(16);doc.setFont('helvetica','bold');doc.setFontSize(9);doc.setTextColor(0,179,240);doc.text(s.publication,mg,y);y+=5;doc.setFont('helvetica','normal');doc.setFontSize(9);doc.setTextColor(26,26,26);doc.splitTextToSize(s.title,cw).forEach(l=>{doc.text(l,mg,y);y+=4.8;});doc.setFontSize(8);doc.setTextColor(124,124,124);doc.splitTextToSize(s.url,cw).forEach(l=>{doc.text(l,mg,y);y+=4;});y+=3;});
+    sHdr('Three Points');body(briefData.threePoints);
+    sHdr('Key Themes');(briefData.themes||[]).forEach(t=>blt(t));
+    sHdr('Recommended Offerings');(briefData.offerings||[]).forEach(o=>blt(o));
+    sHdr('Strategic Context');sSub('Business Implication');body(briefData.businessImplication);sSub('iLearn Positioning');body(briefData.positioning);
+    sHdr('Marketing Outputs');
+    [['LinkedIn Post',briefData.linkedin],['Sales Angle',briefData.salesAngle],['Leadership Brief',briefData.leadershipBrief],['Newsletter',briefData.newsletter],['Campaign Concept',briefData.campaign]].forEach(([t,c])=>{y+=2;sSub(t);body(c);});
+    y+=2;sSub('Video Hooks');(briefData.videoHooks||[]).forEach(h=>blt(h));
+    const tot=doc.getNumberOfPages();for(let i=1;i<=tot;i++){doc.setPage(i);doc.setFont('helvetica','normal');doc.setFontSize(8);doc.setTextColor(124,124,124);doc.text(i+' / '+tot,pw-mg,ph-10,{align:'right'});doc.text('iLearn Intelligence',mg,ph-10);}
+    doc.save('ilearn-intelligence-'+new Date().toISOString().slice(0,10)+'.pdf');
+  }catch(e){alert('PDF error: '+e.message);}
+  btn.disabled=false;btn.textContent='\u2193 PDF';
+}
+
+function dlWord(){
+  if(!briefData||!scanData)return;
+  const srcs=activeSource==='all'?scanData.sources:[scanData.sources[parseInt(activeSource)]];
+  const lines=['ILEARN INTELLIGENCE','Intelligence Brief \u2014 Week of '+getWeek(),'Source: '+(activeSource==='all'?'All sources ('+srcs.length+')':((srcs[0]||{}).publication||'Single')),'Generated: '+new Date().toLocaleString('en-ZA'),'','\u2550'.repeat(54),'SOURCES','\u2550'.repeat(54),...srcs.map(s=>s.publication+': "'+s.title+'"\n'+s.url+'\n'+s.summary),'','THREE POINTS','\u2550'.repeat(54),briefData.threePoints,'','BUSINESS IMPLICATION','\u2550'.repeat(54),briefData.businessImplication,'','ILEARN POSITIONING','\u2550'.repeat(54),briefData.positioning,'','LINKEDIN POST','\u2550'.repeat(54),briefData.linkedin,'','SALES ANGLE','\u2550'.repeat(54),briefData.salesAngle,'','LEADERSHIP BRIEF','\u2550'.repeat(54),briefData.leadershipBrief,'','VIDEO HOOKS','\u2550'.repeat(54),...(briefData.videoHooks||[]).map((h,i)=>(i+1)+'. '+h),'','NEWSLETTER','\u2550'.repeat(54),briefData.newsletter,'','CAMPAIGN CONCEPT','\u2550'.repeat(54),briefData.campaign,'','iLearn Intelligence \u2014 The Brief That Finds You'].join('\n');
+  const b=new Blob([lines],{type:'text/plain;charset=utf-8'});
+  const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='ilearn-intelligence-'+new Date().toISOString().slice(0,10)+'.txt';a.click();URL.revokeObjectURL(u);
+}
+
+const wk=getWeek();
+document.getElementById('topbar-week').textContent='Week of '+wk;
+document.getElementById('footer-week').textContent='Week of '+wk;
+document.getElementById('edition-lbl').textContent=getEdition();
+renderTabs();
+</script>
+</body>
+</html>
